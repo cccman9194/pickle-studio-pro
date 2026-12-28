@@ -7,6 +7,7 @@
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
 <style>
   :root {
+    color-scheme: light;
     --bg-main: #FFFFFF;
     --bg-sidebar: #FAFAFA;
     --bg-card: #FFFFFF;
@@ -37,6 +38,7 @@
   }
 
   [data-theme="dark"] {
+    color-scheme: dark;
     --bg-main: #101114;
     --bg-sidebar: #14161A;
     --bg-card: #1B1D22;
@@ -646,6 +648,10 @@
           <span class="topbar-sub" id="chatSub"></span>
         </div>
         <div class="topbar-actions">
+          <button class="soft-btn" id="topbarThemeBtn" onclick="toggleTheme()" title="라이트 / 다크 모드 전환">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="topbarThemeLabel">다크</span>
+          </button>
           <button class="soft-btn" onclick="syncPickle()" title="현재 피클 앱의 대화를 가져와 영구 저장">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
             <span>동기화</span>
@@ -737,6 +743,14 @@
       <button class="icon-btn" onclick="closeSettings()">✕</button>
     </div>
     <div class="settings-body">
+      <div class="field">
+        <label>화면 테마</label>
+        <select id="setThemeMode">
+          <option value="system">시스템 설정 따름 (Windows 자동 감지)</option>
+          <option value="dark">다크 모드</option>
+          <option value="light">라이트 모드</option>
+        </select>
+      </div>
       <div class="field">
         <label>표시 이름</label>
         <input id="setUserName" placeholder="나" />
@@ -870,16 +884,23 @@ function copyCode(id) {
 function setTheme(theme) {
   state.theme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', state.theme);
+  const sunSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  const moonSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const btn = document.getElementById('themeBtn');
-  btn.innerHTML = state.theme === 'dark'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  if (btn) btn.innerHTML = state.theme === 'dark' ? sunSvg : moonSvg;
+  const topBtn = document.getElementById('topbarThemeBtn');
+  if (topBtn) {
+    topBtn.innerHTML = (state.theme === 'dark' ? sunSvg : moonSvg) +
+      `<span id="topbarThemeLabel">${state.theme === 'dark' ? '라이트' : '다크'}</span>`;
+  }
 }
 
 function toggleTheme() {
   const next = state.theme === 'dark' ? 'light' : 'dark';
+  state.prefs.theme = next;
   setTheme(next);
   if (bridge) bridge.setTheme(next);
+  toast(next === 'dark' ? '다크 모드로 전환했습니다' : '라이트 모드로 전환했습니다');
 }
 
 function showView(id) {
@@ -1217,6 +1238,7 @@ function closeSearch() { document.getElementById('searchModal').classList.remove
 function runGlobalSearch(q) { if (bridge) bridge.globalSearch(q); }
 
 function openSettings() {
+  document.getElementById('setThemeMode').value = state.prefs.theme || 'system';
   document.getElementById('setUserName').value = state.prefs.user_display_name || '나';
   document.getElementById('setAutoStealth').checked = state.autoStealth;
   document.getElementById('setUseRag').checked = state.useRag;
@@ -1229,7 +1251,9 @@ function openSettings() {
 function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
 function openDataDir() { if (bridge) bridge.openDataDir(); }
 function saveSettings() {
+  const themeChoice = document.getElementById('setThemeMode').value;
   const payload = {
+    theme: themeChoice,
     user_display_name: document.getElementById('setUserName').value.trim() || '나',
     auto_stealth: document.getElementById('setAutoStealth').checked,
     use_rag: document.getElementById('setUseRag').checked,
@@ -1238,9 +1262,16 @@ function saveSettings() {
     jaum_consonant: document.getElementById('setJaumCon').value,
     jaum_material: document.getElementById('setJaumMat').value,
   };
+  state.prefs.theme = themeChoice;
   state.autoStealth = payload.auto_stealth;
   state.useRag = payload.use_rag;
   document.getElementById('ragHint').textContent = state.useRag ? '기억 자동 연동 중' : '기억 연동 꺼짐';
+  if (themeChoice === 'dark' || themeChoice === 'light') {
+    setTheme(themeChoice);
+  } else {
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(sysDark ? 'dark' : 'light');
+  }
   if (bridge) bridge.saveSettings(JSON.stringify(payload));
   closeSettings();
   toast('설정이 저장되었습니다');
@@ -1300,7 +1331,7 @@ function bindBridge() {
       state.prefs = d.prefs || {};
       state.autoStealth = d.prefs.auto_stealth !== false;
       state.useRag = d.prefs.use_rag !== false;
-      setTheme(d.prefs.theme || 'light');
+      setTheme(d.prefs.effective_theme || d.prefs.theme || 'light');
       document.getElementById('ragHint').textContent = state.useRag ? '기억 자동 연동 중' : '기억 연동 꺼짐';
 
       if (state.avatarUri) document.getElementById('brandAvatar').src = state.avatarUri;

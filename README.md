@@ -10,7 +10,7 @@
 
 ---
 
-## Key Features (v2.0.1)
+## Key Features (v2.0.2)
 
 - **Stealth Background Pickle Engine**: Automatically launches and runs `Pickle.Desktop` invisibly in the background (hidden from taskbar & Alt+Tab) via in-process Windows UIA COM. Toggle original window visibility anytime from the sidebar status badge.
 - **Native Pickle Light & Dark UI**: Built directly on Pickle's official light (`#FFFFFF` / `#FAFAFA`) and neutral charcoal dark (`#101114` / `#1B1D22`) design tokens with smooth floating-pill composer and live Jaum avatar.
@@ -26,9 +26,9 @@
 
 Download from the **[Releases](../../releases/latest)** page:
 
-1. **Installer (Recommended)**: `PickleStudioPro_Setup_v2.0.1_x64.exe`
+1. **Installer (Recommended)**: `PickleStudioPro_Setup_v2.0.2_x64.exe`
    - Standard Windows installer (Korean / English), desktop shortcut option, clean uninstaller. No Python or Node.js required.
-2. **Portable ZIP**: `PickleStudioPro_Portable_v2.0.1_x64.zip`
+2. **Portable ZIP**: `PickleStudioPro_Portable_v2.0.2_x64.zip`
    - Extract anywhere and run `PickleStudioPro.exe` (stores user data locally inside `data/`).
 
 ### Requirements

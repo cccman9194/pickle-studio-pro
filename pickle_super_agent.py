@@ -53,13 +53,58 @@ for cand_tools in (RESOURCE_BASE / "Tools", WORKSPACE_ROOT / "Tools"):
     if cand_tools.is_dir() and str(cand_tools) not in sys.path:
         sys.path.insert(0, str(cand_tools))
 
-APP_VERSION = "2.0.1"
+APP_VERSION = "2.0.2"
 
 from PyQt6.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QIcon, QDesktopServices
+from PyQt6.QtGui import QColor, QIcon, QDesktopServices
 from PyQt6.QtWidgets import QApplication, QFileDialog, QMainWindow
 from PyQt6.QtWebChannel import QWebChannel
 from PyQt6.QtWebEngineWidgets import QWebEngineView
+
+
+def _is_windows_dark_mode() -> bool:
+    """Windows OS 개인 설정의 앱 다크모드 여부를 레지스트리에서 조회."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import winreg
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+        ) as key:
+            val, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+            return int(val) == 0
+    except Exception:
+        return False
+
+
+def _resolve_effective_theme(pref_theme: str) -> str:
+    t = (pref_theme or "system").strip().lower()
+    if t == "dark":
+        return "dark"
+    if t == "light":
+        return "light"
+    return "dark" if _is_windows_dark_mode() else "light"
+
+
+def _apply_native_dark_titlebar(hwnd: int, is_dark: bool) -> None:
+    """Windows 10/11 네이티브 창 타이틀바를 다크/라이트 모드로 실시간 전환."""
+    if sys.platform != "win32" or not hwnd:
+        return
+    try:
+        import ctypes
+        val = ctypes.c_int(1 if is_dark else 0)
+        dwm = ctypes.windll.dwmapi
+        # Win11 / Win10 20H1+ (attr=20), 구버전 폴백 (attr=19)
+        for attr in (20, 19):
+            dwm.DwmSetWindowAttribute(
+                ctypes.c_void_p(int(hwnd)),
+                ctypes.c_uint(attr),
+                ctypes.byref(val),
+                ctypes.sizeof(val),
+            )
+    except Exception:
+        pass
 
 from pickle_resource_engine import (
     JAUM_CONSONANTS,
@@ -243,9 +288,12 @@ class PickleBackendBridge(QObject):
             })
 
         jaum = self.engine.list_jaum_assets()
+        theme_pref = str(self.db.get_pref("theme", "system") or "system")
+        effective_theme = _resolve_effective_theme(theme_pref)
         prefs = {
             "user_display_name": self.db.get_pref("user_display_name", "나"),
-            "theme": self.db.get_pref("theme", "light"),
+            "theme": theme_pref,
+            "effective_theme": effective_theme,
             "auto_stealth": self.db.get_pref("auto_stealth", True),
             "use_rag": self.db.get_pref("use_rag", True),
             "gemini_api_key": self.db.get_pref("gemini_api_key", ""),
@@ -510,14 +558,24 @@ class PickleBackendBridge(QObject):
 
     @pyqtSlot(str)
     def setTheme(self, theme: str) -> None:
-        self.db.set_pref("theme", "dark" if theme == "dark" else "light")
+        t = (theme or "system").strip().lower()
+        if t not in ("light", "dark", "system"):
+            t = "system"
+        self.db.set_pref("theme", t)
+        eff = _resolve_effective_theme(t)
+        if hasattr(self._win, "apply_window_theme"):
+            self._win.apply_window_theme(eff == "dark")
 
     @pyqtSlot(str)
     def saveSettings(self, payload_json: str) -> None:
         d = json.loads(payload_json)
-        for k in ("user_display_name", "auto_stealth", "use_rag", "gemini_api_key", "gemini_model", "jaum_consonant", "jaum_material"):
+        for k in ("user_display_name", "theme", "auto_stealth", "use_rag", "gemini_api_key", "gemini_model", "jaum_consonant", "jaum_material"):
             if k in d:
                 self.db.set_pref(k, d[k])
+        if "theme" in d:
+            eff = _resolve_effective_theme(str(d["theme"]))
+            if hasattr(self._win, "apply_window_theme"):
+                self._win.apply_window_theme(eff == "dark")
         self.avatarUpdated.emit(self._get_avatar_uri())
 
     @pyqtSlot()
@@ -550,6 +608,10 @@ class PickleStudioWindow(QMainWindow):
         self.web.page().setWebChannel(self.channel)
         self.web.files_dropped.connect(lambda paths: self.backend.filesPicked.emit(json.dumps(paths, ensure_ascii=False)))
 
+        # 창 표시 전부터 초기 테마(OS 다크모드 자동 감지)를 적용해 화이트 플래시 방지
+        init_theme = _resolve_effective_theme(str(self.backend.db.get_pref("theme", "system") or "system"))
+        self.apply_window_theme(init_theme == "dark")
+
         ui_path = None
         for cand in (RESOURCE_BASE / "ui" / "index.html", WORKSPACE_ROOT / "ui" / "index.html"):
             if cand.is_file():
@@ -558,6 +620,20 @@ class PickleStudioWindow(QMainWindow):
         if ui_path is None:
             raise FileNotFoundError("ui/index.html 리소스를 찾을 수 없습니다.")
         self.web.setUrl(QUrl.fromLocalFile(str(ui_path)))
+
+    def apply_window_theme(self, is_dark: bool) -> None:
+        bg = QColor("#101114" if is_dark else "#FFFFFF")
+        self.web.page().setBackgroundColor(bg)
+        self.setStyleSheet(f"QMainWindow {{ background-color: {'#101114' if is_dark else '#FFFFFF'}; }}")
+        try:
+            _apply_native_dark_titlebar(int(self.winId()), is_dark)
+        except Exception:
+            pass
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        cur = _resolve_effective_theme(str(self.backend.db.get_pref("theme", "system") or "system"))
+        self.apply_window_theme(cur == "dark")
 
     def closeEvent(self, event) -> None:
         self.backend.stop_all_workers()
@@ -569,7 +645,7 @@ def main() -> int:
     if sys.platform == "win32":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PickleStudioPro.Desktop.2.0.1")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PickleStudioPro.Desktop.2.0.2")
         except Exception:
             pass
 

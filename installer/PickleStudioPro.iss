@@ -3,7 +3,7 @@
 ; =============================================================================
 
 #define MyAppName "Pickle Studio Pro"
-#define MyAppVersion "2.0.1"
+#define MyAppVersion "2.0.2"
 #define MyAppPublisher "Pickle Studio Pro"
 #define MyAppExeName "PickleStudioPro.exe"
 
