@@ -1,0 +1,19 @@
+# Python / Build
+__pycache__/
+*.py[cod]
+build/
+dist/
+release/
+*.egg-info/
+
+# Local runtime & user data
+data/
+histories/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+portable.flag
+
+# Local binary caches
+bin/
