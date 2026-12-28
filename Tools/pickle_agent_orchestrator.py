@@ -235,6 +235,8 @@ class PickleSuperOrchestrator:
         use_rag: bool = True,
         timeout: float = 210.0,
         status_callback: Optional[Callable[[str], None]] = None,
+        extra_context: str = "",
+        extra_persona: str = "",
     ) -> Dict[str, Any]:
         t0 = time.time()
         attachments = attachments or []
@@ -251,15 +253,19 @@ class PickleSuperOrchestrator:
         )
 
         use_local_scan = mode in ("local_agent", "hybrid_consensus")
-        persona = ""
+        persona_parts: List[str] = []
         if mode == "local_agent":
-            persona = (
+            persona_parts.append(
                 "당신은 사용자의 로컬 파일 및 피클 리소스와 결합된 슈퍼 에이전트입니다. "
                 "제공된 첨부 문서와 로컬 파일 컨텍스트, 과거 RAG 기억을 근거로 구체적이고 실행 가능한 답변을 제시하세요."
             )
+        if extra_persona:
+            persona_parts.append(extra_persona)
+        persona = "\n\n".join(persona_parts)
 
+        effective_prompt = f"{extra_context}\n\n---\n\n{user_prompt}" if extra_context else user_prompt
         enriched = self.build_enriched_prompt(
-            user_prompt=user_prompt,
+            user_prompt=effective_prompt,
             attachments=attachments,
             use_rag=use_rag,
             use_local_scan=use_local_scan,

@@ -4,21 +4,28 @@
   <img src="assets/pickle_studio_pro.png" width="128" alt="Pickle Studio Pro Icon" />
 </p>
 
-**Pickle Studio Pro** is a native-style Windows companion and upgraded super-agent for **Pickle.Desktop**, featuring a stealth background Pickle engine, multi-thread workspaces, one-click Word (`.docx`) export, built-in HTML mini-app runner, local FTS5 persistent memory, and optional multi-model cross-verification.
+**Pickle Studio Pro v2.1.0** is a native-style Windows companion, stealth background super-agent, and AI app-development platform for **Pickle.Desktop**.
 
-> **Security & Privacy First**: Pickle Studio Pro never bypasses or tampers with Pickle's TPM App Attestation, TLS SPKI pinning, or SQLCipher encryption. All data stays strictly local on each user's PC, dynamically reading only that user's own installed Pickle environment.
+> **Security & Privacy First**: Never bypasses Pickle's TPM App Attestation, TLS SPKI pinning, or SQLCipher encryption. All data stays strictly local on each user's PC.
 
 ---
 
-## Key Features (v2.0.2)
+## Key Features (v2.1.0)
 
-- **Stealth Background Pickle Engine**: Automatically launches and runs `Pickle.Desktop` invisibly in the background (hidden from taskbar & Alt+Tab) via in-process Windows UIA COM. Toggle original window visibility anytime from the sidebar status badge.
-- **Native Pickle Light & Dark UI**: Built directly on Pickle's official light (`#FFFFFF` / `#FAFAFA`) and neutral charcoal dark (`#101114` / `#1B1D22`) design tokens with smooth floating-pill composer and live Jaum avatar.
-- **Multi-Thread Workspaces & `Ctrl+K` Global Search**: Organize conversations into topic-based rooms and search across all past chats (SQLite FTS5), files, and mini-apps in milliseconds.
-- **One-Click Word (`.docx`) & Markdown Export**: Export any AI response or an entire conversation thread into cleanly formatted `.docx` documents with a single click.
-- **Slash Commands (`/`) & Drag-and-Drop Document Analysis**: Type `/` for quick templates (`/요약`, `/교정`, `/번역`, `/초안`, `/코드리뷰`, `/비교`), or drag & drop `.docx`, `.pdf`, code, and text files directly into the chat.
-- **Built-In Mini-App Dock & File Vault**: Run your Pickle HTML mini-apps natively from the sidebar, export them as standalone `.html`, or ask AI to upgrade them. Browse and preview Pickle's cached files in a clean gallery.
-- **Optional Cross-Verification (`Pickle × Gemini`)**: Works 100% free with Pickle alone; optionally add a Gemini API key in Settings to run parallel cross-verification with `gemini-2.5-flash`.
+### Core Companion & Stealth Engine
+- **Stealth Background Pickle Engine**: Automatically runs `Pickle.Desktop` invisibly in the background (hidden from taskbar & Alt+Tab) via in-process Windows UIA COM. Toggle visibility anytime from the sidebar badge.
+- **Native Pickle Light / Dark / System Theme**: Auto-detects Windows dark mode (`AppsUseLightTheme`) and synchronizes native Windows DWM dark title bars (`DWMWA_USE_IMMERSIVE_DARK_MODE`).
+- **Multi-Thread Workspaces & `Ctrl+K` Global Search**: Organize topic rooms, search past chats (SQLite FTS5), files, and mini-apps in milliseconds, and export any reply or thread to Word (`.docx`) / Markdown.
+- **Slash Commands (`/`) & Drag-and-Drop Document Analysis**: Quick `/요약`, `/교정`, `/번역`, `/초안`, `/코드리뷰`, `/비교` commands plus `.docx`/`.pdf`/code drag-and-drop.
+
+### Developer & App-Building Platform (New in v2.1)
+1. **Local OpenAI-Compatible API Gateway (`127.0.0.1:18765/v1`)**:
+   - Exposes Pickle as a standard OpenAI API endpoint (`/v1/models`, `/v1/chat/completions`, SSE streaming supported) for **Antigravity CLI, OpenCode, Cline, Continue, Aider, LangChain, CrewAI**, and custom Python apps.
+   - Includes optional local Bearer token auth, auto-start toggle, request counter, and 1-click SDK/cURL snippets.
+2. **Project Coding Workbench (Agentic Dev Loop)**:
+   - Connect any local project folder from the top bar, browse & pin files to AI context, inspect Git diff, and review AI-proposed file edits (`write_file`, `edit_file`) or PowerShell commands (`run_command`) via **inline Approval Cards** with unified Diff preview, path-traversal protection, and automatic `.pickle_backups/` snapshots.
+3. **One-Click Mini-App Factory (`App Factory`)**:
+   - Convert any Pickle HTML mini-app into an independent Windows desktop application with injected `window.PickleNative` APIs (local file save, persistent SQLite KV storage, Word `.docx` export), custom icon shortcut (`.lnk`), standalone `--run-app` native window host, and optional standalone `.exe` compilation via PyInstaller.
 
 ---
 
@@ -26,27 +33,11 @@
 
 Download from the **[Releases](../../releases/latest)** page:
 
-1. **Installer (Recommended)**: `PickleStudioPro_Setup_v2.0.2_x64.exe`
+1. **Installer (Recommended)**: `PickleStudioPro_Setup_v2.1.0_x64.exe`
    - Standard Windows installer (Korean / English), desktop shortcut option, clean uninstaller. No Python or Node.js required.
-2. **Portable ZIP**: `PickleStudioPro_Portable_v2.0.2_x64.zip`
+2. **Portable ZIP**: `PickleStudioPro_Portable_v2.1.0_x64.zip`
    - Extract anywhere and run `PickleStudioPro.exe` (stores user data locally inside `data/`).
 
 ### Requirements
 - Windows 10/11 (x64)
 - Official **Pickle.Desktop** app installed and signed in on your PC.
-
----
-
-## Building from Source
-
-```powershell
-pip install -r requirements.txt
-python pickle_super_agent.py
-```
-
-To build the standalone Windows executable and installer:
-
-```powershell
-python -m PyInstaller --clean --noconfirm PickleStudioPro.spec
-iscc installer\PickleStudioPro.iss
-```

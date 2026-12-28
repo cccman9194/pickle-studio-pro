@@ -560,6 +560,84 @@
   }
   .drop-overlay.show { display: flex; }
 
+  /* ============ v2.1 DEV WORKBENCH & ACTION CARDS ============ */
+  .chat-body-split { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+  .chat-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  .project-drawer {
+    display: none; width: 270px; min-width: 270px;
+    border-left: 1px solid var(--border);
+    background: var(--bg-sidebar);
+    flex-direction: column;
+  }
+  .project-drawer.open { display: flex; }
+  .pd-head {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .pd-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pd-branch { font-size: 11px; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 99px; }
+  .pd-toolbar {
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 6px;
+  }
+  .pd-toolbar button {
+    flex: 1; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text-1); cursor: pointer;
+  }
+  .pd-toolbar button:hover { background: var(--bg-hover); }
+  .pd-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .pd-file {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 8px; border-radius: 8px; font-size: 12px; cursor: pointer; color: var(--text-2);
+  }
+  .pd-file:hover { background: var(--bg-hover); color: var(--text-1); }
+  .pd-file.pinned { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .pd-file span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .action-card {
+    margin-top: 8px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border-strong); background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+  }
+  .action-card-head {
+    padding: 9px 12px; background: var(--bg-card-soft); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .action-type-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); text-transform: uppercase;
+  }
+  .action-card-body { padding: 10px 12px; font-size: 12px; }
+  .action-diff {
+    background: var(--code-bg); color: var(--code-text);
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px;
+    padding: 9px 10px; border-radius: 8px; overflow-x: auto; max-height: 200px;
+    white-space: pre-wrap; margin: 6px 0;
+  }
+  .action-card-foot {
+    padding: 8px 12px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px; justify-content: flex-end;
+  }
+  .action-output {
+    margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+    background: var(--bg-card-soft); border: 1px solid var(--border);
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px;
+    white-space: pre-wrap; max-height: 180px; overflow-y: auto;
+  }
+
+  .snippet-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
+  .snippet-tab {
+    padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg-card-soft); color: var(--text-2); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .snippet-tab.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .snippet-pre {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 10px 12px; border-radius: 10px; font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 11.5px; white-space: pre-wrap; overflow-x: auto;
+  }
+
   /* Toast */
   .toast {
     position: fixed; bottom: 22px; right: 22px; z-index: 300;
@@ -618,6 +696,11 @@
         <span class="nav-label">보관함 · 파일</span>
         <span class="nav-badge" id="fileCount">0</span>
       </div>
+      <div class="nav-item" id="navGateway" onclick="openGatewayModal()">
+        <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+        <span class="nav-label">API 게이트웨이</span>
+        <span class="nav-badge" id="gwSidebarBadge">OFF</span>
+      </div>
     </div>
 
     <div class="sidebar-footer">
@@ -648,6 +731,10 @@
           <span class="topbar-sub" id="chatSub"></span>
         </div>
         <div class="topbar-actions">
+          <button class="soft-btn" id="projectTopBtn" onclick="onProjectBtnClick()" title="로컬 프로젝트 폴더를 연결해 코딩 에이전트로 활용">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span id="projectBtnLabel">프로젝트</span>
+          </button>
           <button class="soft-btn" id="topbarThemeBtn" onclick="toggleTheme()" title="라이트 / 다크 모드 전환">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <span id="topbarThemeLabel">다크</span>
@@ -663,32 +750,54 @@
         </div>
       </header>
 
-      <div class="chat-scroll" id="chatScroll">
-        <div class="chat-inner" id="chatInner"></div>
-      </div>
-
-      <div class="composer-area">
-        <div class="composer-wrap">
-          <div class="slash-menu" id="slashMenu"></div>
-          <div class="att-strip" id="attStrip"></div>
-          <div class="composer-pill">
-            <button class="icon-btn" onclick="pickFiles()" title="파일 첨부 (DOCX, PDF, 코드, 텍스트)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-            </button>
-            <textarea id="promptInput" rows="1" placeholder="메시지를 보내거나 / 로 빠른 명령어를 실행하세요..."></textarea>
-            <button class="mode-chip" id="hybridToggle" onclick="toggleHybrid()" title="피클 AI와 Gemini를 병렬 실행해 교차 검증">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span>교차검증</span>
-            </button>
-            <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="보내기 (Enter)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-            </button>
+      <div class="chat-body-split">
+        <div class="chat-main-col">
+          <div class="chat-scroll" id="chatScroll">
+            <div class="chat-inner" id="chatInner"></div>
           </div>
-          <div class="composer-hint">
-            <span>Enter 전송 · Shift+Enter 줄바꿈 · <b>/</b> 빠른 명령어 · 파일 드래그&드롭 지원</span>
-            <span id="ragHint">기억 자동 연동 중</span>
+
+          <div class="composer-area">
+            <div class="composer-wrap">
+              <div class="slash-menu" id="slashMenu"></div>
+              <div class="att-strip" id="attStrip"></div>
+              <div class="composer-pill">
+                <button class="icon-btn" onclick="pickFiles()" title="파일 첨부 (DOCX, PDF, 코드, 텍스트)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <textarea id="promptInput" rows="1" placeholder="메시지를 보내거나 / 로 빠른 명령어를 실행하세요..."></textarea>
+                <button class="mode-chip" id="hybridToggle" onclick="toggleHybrid()" title="피클 AI와 Gemini를 병렬 실행해 교차 검증">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>교차검증</span>
+                </button>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="보내기 (Enter)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </button>
+              </div>
+              <div class="composer-hint">
+                <span>Enter 전송 · Shift+Enter 줄바꿈 · <b>/</b> 빠른 명령어 · 파일 드래그&드롭 지원</span>
+                <span id="ragHint">기억 자동 연동 중</span>
+              </div>
+            </div>
           </div>
         </div>
+
+        <!-- 2단계: 프로젝트 파일 드로어 -->
+        <aside class="project-drawer" id="projectDrawer">
+          <div class="pd-head">
+            <div style="min-width:0;">
+              <div class="pd-title" id="pdName">프로젝트</div>
+              <div style="margin-top:2px;"><span class="pd-branch" id="pdBranch">local</span></div>
+            </div>
+            <button class="icon-btn" onclick="toggleProjectDrawer(false)" title="패널 닫기">✕</button>
+          </div>
+          <div class="pd-toolbar">
+            <button onclick="pickProjectFolder()">폴더 변경</button>
+            <button onclick="askGitDiffReview()">Git 리뷰</button>
+            <button onclick="disconnectProject()" style="flex:0.65;">해제</button>
+          </div>
+          <div style="padding:6px 10px 2px;font-size:11px;color:var(--text-3);">클릭하여 AI 컨텍스트에 고정 (<span id="pinnedCount">0</span>)</div>
+          <div class="pd-list" id="pdFileList"></div>
+        </aside>
       </div>
     </section>
 
@@ -701,7 +810,8 @@
         </div>
         <div class="topbar-actions">
           <button class="soft-btn" onclick="exportActiveMiniapp()">HTML 저장</button>
-          <button class="soft-btn primary" onclick="upgradeActiveMiniapp()">AI로 개선</button>
+          <button class="soft-btn" onclick="upgradeActiveMiniapp()">AI로 개선</button>
+          <button class="soft-btn primary" onclick="openAppFactoryModal()">독립 앱 빌드</button>
         </div>
       </header>
       <iframe class="miniapp-frame" id="miniappFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
@@ -800,6 +910,93 @@
   </div>
 </div>
 
+<!-- 1단계: API GATEWAY MODAL -->
+<div class="modal-backdrop" id="gatewayModal" onclick="if(event.target===this) closeGatewayModal()">
+  <div class="modal-box" style="width:540px;">
+    <div class="settings-head">
+      <span>로컬 OpenAI 호환 API 게이트웨이</span>
+      <button class="icon-btn" onclick="closeGatewayModal()">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;" id="gwModalStateTitle">게이트웨이 중지됨</div>
+          <div style="font-size:11.5px;color:var(--text-2);" id="gwModalUrl">http://127.0.0.1:18765/v1</div>
+        </div>
+        <button class="soft-btn primary" id="gwStartStopBtn" onclick="toggleGatewayRun()">서버 시작</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;">
+        <div class="field">
+          <label>로컬 포트 (127.0.0.1)</label>
+          <input id="gwPort" type="number" value="18765" />
+        </div>
+        <div class="field">
+          <label>로컬 API 키 (선택 · 비우면 키 없이 허용)</label>
+          <input id="gwApiKey" type="password" placeholder="예: pickle-local-key" />
+        </div>
+      </div>
+      <div class="toggle-row">
+        <div style="font-size:12.5px;font-weight:600;">앱 실행 시 API 게이트웨이 자동 시작</div>
+        <input type="checkbox" id="gwAutoStart" style="width:17px;height:17px;accent-color:var(--accent);" />
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div class="snippet-tabs">
+            <button class="snippet-tab on" onclick="showSnippet('python', this)">Python SDK</button>
+            <button class="snippet-tab" onclick="showSnippet('opencode', this)">OpenCode / Cline</button>
+            <button class="snippet-tab" onclick="showSnippet('curl', this)">cURL</button>
+          </div>
+          <button class="soft-btn" style="height:26px;font-size:11.5px;" onclick="copyCurrentSnippet()">코드 복사</button>
+        </div>
+        <pre class="snippet-pre" id="gwSnippetBox"></pre>
+      </div>
+      <div id="gwStatsLine" style="font-size:11.5px;color:var(--text-3);">총 처리 요청: 0건</div>
+    </div>
+    <div class="settings-foot">
+      <button class="soft-btn" onclick="closeGatewayModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3단계: MINI-APP FACTORY MODAL -->
+<div class="modal-backdrop" id="factoryModal" onclick="if(event.target===this) closeAppFactoryModal()">
+  <div class="modal-box" style="width:490px;">
+    <div class="settings-head">
+      <span>독립 Windows 데스크톱 앱 빌드 (App Factory)</span>
+      <button class="icon-btn" onclick="closeAppFactoryModal()">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="field">
+        <label>독립 앱 이름</label>
+        <input id="afAppName" placeholder="예: 나의 미니앱" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label>창 너비 (px)</label><input id="afWidth" type="number" value="1120" /></div>
+        <div class="field"><label>창 높이 (px)</label><input id="afHeight" type="number" value="760" /></div>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:13px;font-weight:600;">바탕화면 바로가기 생성</div>
+          <div style="font-size:11.5px;color:var(--text-2);">네이티브 로컬 저장소·Word 내보내기가 내장된 독립 창 앱</div>
+        </div>
+        <input type="checkbox" id="afDesktopLnk" checked style="width:17px;height:17px;accent-color:var(--accent);" />
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:13px;font-weight:600;">단독 EXE 컴파일 함께 실행 (개발자용)</div>
+          <div style="font-size:11.5px;color:var(--text-2);">PC에 PyInstaller가 설치된 경우 단독 .exe 추가 빌드</div>
+        </div>
+        <input type="checkbox" id="afCompileExe" style="width:17px;height:17px;accent-color:var(--accent);" />
+      </div>
+      <div id="afStatusBox" style="display:none;padding:10px 12px;border-radius:10px;background:var(--bg-card-soft);font-size:12.5px;"></div>
+    </div>
+    <div class="settings-foot" id="afFoot">
+      <button class="soft-btn" onclick="closeAppFactoryModal()">닫기</button>
+      <button class="soft-btn primary" id="afBuildBtn" onclick="runAppFactoryBuild()">저장 폴더 선택 및 빌드</button>
+    </div>
+  </div>
+</div>
+
 <div class="drop-overlay" id="dropOverlay">
   <div style="font-size:20px;font-weight:700;">여기에 파일을 놓으세요</div>
   <div style="font-size:13px;opacity:0.8;">DOCX, PDF, 코드, 텍스트 문서를 즉시 분석합니다</div>
@@ -824,7 +1021,12 @@ let state = {
   avatarUri: '',
   charName: 'Pickle',
   theme: 'light',
-  prefs: {}
+  prefs: {},
+  gateway: { running: false, port: 18765, base_url: 'http://127.0.0.1:18765/v1', total_requests: 0 },
+  project: { ok: false, files: [] },
+  pinnedFiles: [],
+  actionResults: {},
+  lastBuiltApp: null,
 };
 
 const SLASH_COMMANDS = [
@@ -983,11 +1185,42 @@ function renderChat() {
         </div>
       </div>`;
     }
+    const actionCardsHtml = (m.actions || []).map((act, aidx) => {
+      const aid = act.action_id;
+      const res = state.actionResults[aid];
+      const previewTxt = act.diff_preview || (act.type === 'run_command' ? '$ ' + act.command : (act.content || '').slice(0, 600));
+      let footHtml = `<button class="soft-btn" onclick="rejectAction('${escHtml(aid)}')">거절</button>
+        <button class="soft-btn primary" onclick="approveAction(${idx}, ${aidx})">승인 및 실행</button>`;
+      let outHtml = '';
+      if (res) {
+        if (res.rejected) {
+          footHtml = `<span style="font-size:11.5px;color:var(--text-3);">거절됨</span>`;
+        } else if (res.running) {
+          footHtml = `<span style="font-size:11.5px;color:var(--accent);">실행 중...</span>`;
+        } else {
+          footHtml = `<button class="soft-btn" onclick="sendActionFeedback('${escHtml(aid)}')">결과를 피클에 전달</button>
+            <span style="font-size:11.5px;font-weight:700;color:${res.ok ? 'var(--accent)' : '#EF4444'};">${res.ok ? '완료' : '오류'}</span>`;
+          outHtml = `<div class="action-output">${escHtml(res.output || res.error || '')}</div>`;
+        }
+      }
+      return `<div class="action-card">
+        <div class="action-card-head">
+          <span class="action-type-tag">${escHtml(act.type)}</span>
+          <span style="flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(act.summary || act.path || act.command)}</span>
+        </div>
+        <div class="action-card-body">
+          ${previewTxt ? `<div class="action-diff">${escHtml(previewTxt)}</div>` : ''}
+          ${outHtml}
+        </div>
+        <div class="action-card-foot">${footHtml}</div>
+      </div>`;
+    }).join('');
+    const displayMd = String(m.content || '').replace(/<pickle_action>[\s\S]*?<\/pickle_action>/gi, '').trim();
     return `<div class="msg-row assistant">
       <div class="msg-avatar"><img src="${state.avatarUri}" alt=""/></div>
       <div class="msg-col">
         <div class="msg-meta"><strong style="color:var(--text-1);">${escHtml(m.sender || state.charName)}</strong><span>${escHtml(timeStr)}${latStr}</span></div>
-        <div class="msg-bubble">${renderMarkdown(m.content)}</div>
+        <div class="msg-bubble">${renderMarkdown(displayMd || '아래 작업을 제안합니다.')}${actionCardsHtml}</div>
         <div class="msg-actions">
           <button class="msg-act-btn" onclick="copyMsg(${idx})">복사</button>
           <button class="msg-act-btn" onclick="saveMsgDocx(${idx})">Word(.docx) 저장</button>
@@ -1182,8 +1415,181 @@ function sendMessage() {
   renderChat();
 
   if (bridge) {
-    bridge.sendMessage(state.threadId, text, JSON.stringify(atts), state.hybrid ? 'hybrid_consensus' : 'local_agent', state.useRag);
+    bridge.sendMessage(state.threadId, text, JSON.stringify(atts), state.hybrid ? 'hybrid_consensus' : 'local_agent', state.useRag, JSON.stringify(state.pinnedFiles));
   }
+}
+
+/* ============ v2.1 API GATEWAY, DEV WORKBENCH, APP FACTORY ============ */
+let _curSnippetKind = 'python';
+function updateGatewayUI(gw) {
+  state.gateway = gw || state.gateway;
+  const badge = document.getElementById('gwSidebarBadge');
+  if (badge) {
+    badge.textContent = state.gateway.running ? `:${state.gateway.port}` : 'OFF';
+    badge.style.color = state.gateway.running ? 'var(--accent)' : '';
+  }
+  const stTitle = document.getElementById('gwModalStateTitle');
+  const urlEl = document.getElementById('gwModalUrl');
+  const btn = document.getElementById('gwStartStopBtn');
+  const stats = document.getElementById('gwStatsLine');
+  if (stTitle) stTitle.textContent = state.gateway.running ? '게이트웨이 실행 중 (OpenAI API 호환)' : '게이트웨이 중지됨';
+  if (urlEl) urlEl.textContent = state.gateway.base_url || `http://127.0.0.1:${state.gateway.port || 18765}/v1`;
+  if (btn) btn.textContent = state.gateway.running ? '서버 중지' : '서버 시작';
+  if (stats) stats.textContent = `총 처리 요청: ${state.gateway.total_requests || 0}건 · 활성: ${state.gateway.active_requests || 0}건`;
+  renderGatewaySnippet();
+}
+function openGatewayModal() {
+  document.getElementById('gwPort').value = state.prefs.gateway_port || state.gateway.port || 18765;
+  document.getElementById('gwApiKey').value = state.prefs.gateway_api_key || '';
+  document.getElementById('gwAutoStart').checked = !!state.prefs.gateway_auto_start;
+  updateGatewayUI(state.gateway);
+  document.getElementById('gatewayModal').classList.add('open');
+  if (bridge) bridge.requestGatewayStatus();
+}
+function closeGatewayModal() { document.getElementById('gatewayModal').classList.remove('open'); }
+function toggleGatewayRun() {
+  const port = parseInt(document.getElementById('gwPort').value || '18765', 10);
+  const key = document.getElementById('gwApiKey').value.trim();
+  const autoStart = document.getElementById('gwAutoStart').checked;
+  state.prefs.gateway_port = port;
+  state.prefs.gateway_api_key = key;
+  state.prefs.gateway_auto_start = autoStart;
+  if (bridge) bridge.configureApiGateway(!state.gateway.running, port, key, autoStart);
+}
+function showSnippet(kind, btnEl) {
+  _curSnippetKind = kind;
+  document.querySelectorAll('.snippet-tab').forEach(b => b.classList.remove('on'));
+  if (btnEl) btnEl.classList.add('on');
+  renderGatewaySnippet();
+}
+function renderGatewaySnippet() {
+  const port = document.getElementById('gwPort') ? (document.getElementById('gwPort').value || 18765) : 18765;
+  const key = (document.getElementById('gwApiKey') ? document.getElementById('gwApiKey').value.trim() : '') || 'pickle-local';
+  const box = document.getElementById('gwSnippetBox');
+  if (!box) return;
+  if (_curSnippetKind === 'python') {
+    box.textContent = `from openai import OpenAI\n\nclient = OpenAI(base_url="http://127.0.0.1:${port}/v1", api_key="${key}")\nresp = client.chat.completions.create(\n    model="pickle-ai",\n    messages=[{"role": "user", "content": "코드 리뷰해 줘"}]\n)\nprint(resp.choices[0].message.content)`;
+  } else if (_curSnippetKind === 'opencode') {
+    box.textContent = `{\n  "provider": "openai-compatible",\n  "baseURL": "http://127.0.0.1:${port}/v1",\n  "apiKey": "${key}",\n  "model": "pickle-ai"\n}`;
+  } else {
+    box.textContent = `curl http://127.0.0.1:${port}/v1/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ${key}" \\\n  -d '{"model":"pickle-ai","messages":[{"role":"user","content":"안녕"}]}'`;
+  }
+}
+function copyCurrentSnippet() {
+  const box = document.getElementById('gwSnippetBox');
+  if (box && bridge) { bridge.copyText(box.textContent); toast('연동 코드를 복사했습니다'); }
+}
+
+function updateProjectUI(proj) {
+  state.project = proj || { ok: false, files: [] };
+  const lbl = document.getElementById('projectBtnLabel');
+  const btn = document.getElementById('projectTopBtn');
+  if (state.project.ok) {
+    lbl.textContent = state.project.name;
+    btn.style.borderColor = 'var(--accent)';
+    btn.style.color = 'var(--accent)';
+    document.getElementById('pdName').textContent = state.project.name;
+    document.getElementById('pdBranch').textContent = state.project.git_branch
+      ? `${state.project.git_branch} (${state.project.git_dirty || 0})`
+      : `${state.project.file_count || 0} files`;
+    renderProjectFileList();
+  } else {
+    state.pinnedFiles = [];
+    lbl.textContent = '프로젝트';
+    btn.style.borderColor = '';
+    btn.style.color = '';
+    toggleProjectDrawer(false);
+  }
+}
+function onProjectBtnClick() {
+  if (!state.project.ok) { pickProjectFolder(); return; }
+  const dr = document.getElementById('projectDrawer');
+  toggleProjectDrawer(!dr.classList.contains('open'));
+}
+function toggleProjectDrawer(open) {
+  document.getElementById('projectDrawer').classList.toggle('open', !!open);
+}
+function pickProjectFolder() { if (bridge) bridge.pickProjectFolder(); }
+function disconnectProject() { if (bridge) bridge.disconnectProject(); }
+function renderProjectFileList() {
+  const list = document.getElementById('pdFileList');
+  const files = state.project.files || [];
+  document.getElementById('pinnedCount').textContent = state.pinnedFiles.length;
+  list.innerHTML = files.map(f => {
+    const pinned = state.pinnedFiles.includes(f.rel);
+    return `<div class="pd-file ${pinned ? 'pinned' : ''}" onclick="togglePinProjectFile('${escHtml(f.rel)}')" title="${escHtml(f.rel)}">
+      <span>${escHtml(f.rel)}</span>
+      <span>${pinned ? '✓' : ''}</span>
+    </div>`;
+  }).join('');
+}
+function togglePinProjectFile(rel) {
+  const i = state.pinnedFiles.indexOf(rel);
+  if (i >= 0) state.pinnedFiles.splice(i, 1);
+  else {
+    if (state.pinnedFiles.length >= 6) { toast('최대 6개 파일까지 고정할 수 있습니다'); return; }
+    state.pinnedFiles.push(rel);
+  }
+  renderProjectFileList();
+}
+function askGitDiffReview() {
+  if (!bridge) return;
+  bridge.getGitDiff(diff => {
+    const inp = document.getElementById('promptInput');
+    inp.value = `현재 프로젝트의 Git 변경사항을 시니어 아키텍트 관점에서 리뷰하고 버그나 개선점을 알려주세요:\n\n${diff}`;
+    autoResize(inp);
+    inp.focus();
+  });
+}
+function approveAction(msgIdx, actIdx) {
+  const act = state.messages[msgIdx] && state.messages[msgIdx].actions && state.messages[msgIdx].actions[actIdx];
+  if (!act || !bridge) return;
+  state.actionResults[act.action_id] = { running: true };
+  renderChat();
+  bridge.executeAction(JSON.stringify(act));
+}
+function rejectAction(actionId) {
+  state.actionResults[actionId] = { rejected: true };
+  renderChat();
+}
+function sendActionFeedback(actionId) {
+  const res = state.actionResults[actionId];
+  if (!res) return;
+  const inp = document.getElementById('promptInput');
+  inp.value = `방금 승인한 작업의 실행 결과입니다 (${res.ok ? '성공' : '오류'}):\n\n\`\`\`\n${res.output || res.error || ''}\n\`\`\`\n\n이 결과를 바탕으로 다음 단계를 진행하거나 오류를 수정해 주세요.`;
+  autoResize(inp);
+  sendMessage();
+}
+
+function openAppFactoryModal() {
+  if (!state.activeMiniapp) return;
+  document.getElementById('afAppName').value = state.activeMiniapp.title || 'PickleMiniApp';
+  document.getElementById('afStatusBox').style.display = 'none';
+  document.getElementById('afBuildBtn').disabled = false;
+  document.getElementById('afBuildBtn').textContent = '저장 폴더 선택 및 빌드';
+  document.getElementById('factoryModal').classList.add('open');
+}
+function closeAppFactoryModal() { document.getElementById('factoryModal').classList.remove('open'); }
+function runAppFactoryBuild() {
+  if (!state.activeMiniapp || !bridge) return;
+  const name = document.getElementById('afAppName').value.trim() || state.activeMiniapp.title;
+  const w = parseInt(document.getElementById('afWidth').value || '1120', 10);
+  const h = parseInt(document.getElementById('afHeight').value || '760', 10);
+  const desk = document.getElementById('afDesktopLnk').checked;
+  const exe = document.getElementById('afCompileExe').checked;
+  document.getElementById('afBuildBtn').disabled = true;
+  const box = document.getElementById('afStatusBox');
+  box.style.display = 'block';
+  box.textContent = '저장 폴더를 선택해 주세요...';
+  bridge.buildMiniappDesktop(state.activeMiniapp.file_hash, name, w, h, desk, exe);
+}
+function launchLastBuiltApp() {
+  if (state.lastBuiltApp && bridge) {
+    bridge.launchStandaloneApp(state.lastBuiltApp.html_path, state.lastBuiltApp.app_name, 1120, 760);
+  }
+}
+function openLastBuiltFolder() {
+  if (state.lastBuiltApp && bridge) bridge.openLocalFile(state.lastBuiltApp.app_dir);
 }
 
 function copyMsg(idx) {
@@ -1301,7 +1707,7 @@ promptEl.addEventListener('keydown', e => {
 
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
-  if (e.key === 'Escape') { closeSearch(); closeSettings(); closeSlashMenu(); }
+  if (e.key === 'Escape') { closeSearch(); closeSettings(); closeSlashMenu(); closeGatewayModal(); closeAppFactoryModal(); }
 });
 
 /* Drag & Drop */
@@ -1343,6 +1749,46 @@ function bindBridge() {
 
       renderSidebar();
       renderChat();
+      if (d.gateway) updateGatewayUI(d.gateway);
+      if (d.project) updateProjectUI(d.project);
+    });
+
+    bridge.gatewayStatusChanged.connect(raw => updateGatewayUI(JSON.parse(raw)));
+    bridge.projectChanged.connect(raw => {
+      const p = JSON.parse(raw);
+      updateProjectUI(p);
+      if (p.ok) toggleProjectDrawer(true);
+    });
+    bridge.actionExecuted.connect(raw => {
+      const r = JSON.parse(raw);
+      if (r.action_id) state.actionResults[r.action_id] = r;
+      renderChat();
+    });
+    bridge.appFactoryProgress.connect(msg => {
+      const box = document.getElementById('afStatusBox');
+      if (box) { box.style.display = 'block'; box.textContent = msg; }
+    });
+    bridge.appFactoryFinished.connect(raw => {
+      const r = JSON.parse(raw);
+      const btn = document.getElementById('afBuildBtn');
+      if (btn) btn.disabled = false;
+      const box = document.getElementById('afStatusBox');
+      if (r.cancelled) { if (box) box.style.display = 'none'; return; }
+      if (r.ok) {
+        state.lastBuiltApp = r;
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `<div style="font-weight:700;color:var(--accent);margin-bottom:6px;">독립 앱 생성 완료!</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;">경로: ${escHtml(r.app_dir)}${r.standalone_exe ? '<br/>단독 EXE: ' + escHtml(r.standalone_exe) : ''}${r.note ? '<br/>' + escHtml(r.note) : ''}</div>
+            <div style="display:flex;gap:6px;">
+              <button class="soft-btn primary" onclick="launchLastBuiltApp()">지금 독립 창 실행</button>
+              <button class="soft-btn" onclick="openLastBuiltFolder()">폴더 열기</button>
+            </div>`;
+        }
+        toast('독립 데스크톱 앱을 생성했습니다');
+      } else {
+        if (box) { box.style.display = 'block'; box.textContent = '빌드 실패: ' + (r.error || ''); }
+      }
     });
 
     bridge.threadLoaded.connect(raw => {
@@ -1353,6 +1799,46 @@ function bindBridge() {
       showView('viewChat');
       renderSidebar();
       renderChat();
+      if (d.gateway) updateGatewayUI(d.gateway);
+      if (d.project) updateProjectUI(d.project);
+    });
+
+    bridge.gatewayStatusChanged.connect(raw => updateGatewayUI(JSON.parse(raw)));
+    bridge.projectChanged.connect(raw => {
+      const p = JSON.parse(raw);
+      updateProjectUI(p);
+      if (p.ok) toggleProjectDrawer(true);
+    });
+    bridge.actionExecuted.connect(raw => {
+      const r = JSON.parse(raw);
+      if (r.action_id) state.actionResults[r.action_id] = r;
+      renderChat();
+    });
+    bridge.appFactoryProgress.connect(msg => {
+      const box = document.getElementById('afStatusBox');
+      if (box) { box.style.display = 'block'; box.textContent = msg; }
+    });
+    bridge.appFactoryFinished.connect(raw => {
+      const r = JSON.parse(raw);
+      const btn = document.getElementById('afBuildBtn');
+      if (btn) btn.disabled = false;
+      const box = document.getElementById('afStatusBox');
+      if (r.cancelled) { if (box) box.style.display = 'none'; return; }
+      if (r.ok) {
+        state.lastBuiltApp = r;
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `<div style="font-weight:700;color:var(--accent);margin-bottom:6px;">독립 앱 생성 완료!</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;">경로: ${escHtml(r.app_dir)}${r.standalone_exe ? '<br/>단독 EXE: ' + escHtml(r.standalone_exe) : ''}${r.note ? '<br/>' + escHtml(r.note) : ''}</div>
+            <div style="display:flex;gap:6px;">
+              <button class="soft-btn primary" onclick="launchLastBuiltApp()">지금 독립 창 실행</button>
+              <button class="soft-btn" onclick="openLastBuiltFolder()">폴더 열기</button>
+            </div>`;
+        }
+        toast('독립 데스크톱 앱을 생성했습니다');
+      } else {
+        if (box) { box.style.display = 'block'; box.textContent = '빌드 실패: ' + (r.error || ''); }
+      }
     });
 
     bridge.engineStatusChanged.connect(raw => updateEngineBadge(JSON.parse(raw)));

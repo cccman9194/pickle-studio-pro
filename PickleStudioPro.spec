@@ -28,6 +28,9 @@ hiddenimports = [
     "pickle_resource_engine",
     "pickle_uia_driver",
     "pickle_agent_orchestrator",
+    "pickle_api_gateway",
+    "pickle_dev_workbench",
+    "pickle_app_factory",
 ]
 
 excludes = [
