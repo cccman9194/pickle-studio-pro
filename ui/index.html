@@ -185,12 +185,26 @@
     font-size: 10.5px; color: var(--text-3);
     padding: 1px 6px; border-radius: 99px; background: var(--bg-hover);
   }
-  .nav-item .nav-del {
-    opacity: 0; border: none; background: transparent; color: var(--text-3);
-    cursor: pointer; padding: 2px 4px; border-radius: 5px; display: flex;
+  .nav-item .nav-acts {
+    display: flex; align-items: center; gap: 2px; opacity: 0; transition: opacity .12s;
   }
-  .nav-item:hover .nav-del { opacity: 1; }
-  .nav-item .nav-del:hover { color: #EF4444; background: rgba(239,68,68,0.1); }
+  .nav-item:hover .nav-acts, .nav-item.active .nav-acts { opacity: 1; }
+  .nav-item .nav-act-ic {
+    border: none; background: transparent; color: var(--text-3);
+    cursor: pointer; padding: 3px 4px; border-radius: 5px; display: flex;
+  }
+  .nav-item .nav-act-ic:hover { color: var(--text-1); background: var(--bg-active); }
+  .nav-item .nav-act-ic.del:hover { color: #EF4444; background: rgba(239,68,68,0.12); }
+
+  .topbar-title-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: none; background: transparent; color: var(--text-1);
+    padding: 4px 8px; margin-left: -8px; border-radius: 8px;
+    cursor: pointer; min-width: 0; transition: background .12s;
+  }
+  .topbar-title-btn:hover { background: var(--bg-hover); }
+  .topbar-title-btn .edit-hint { color: var(--text-3); opacity: 0; transition: opacity .12s; display: flex; }
+  .topbar-title-btn:hover .edit-hint { opacity: 1; }
 
   .sidebar-footer {
     border-top: 1px solid var(--border);
@@ -727,7 +741,10 @@
     <section class="view active" id="viewChat">
       <header class="topbar">
         <div class="topbar-title-wrap">
-          <span class="topbar-title" id="chatTitle">기본 채팅</span>
+          <button class="topbar-title-btn" onclick="openRenameModal(state.threadId)" title="클릭하여 대화방 제목 변경">
+            <span class="topbar-title" id="chatTitle">기본 채팅</span>
+            <span class="edit-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          </button>
           <span class="topbar-sub" id="chatSub"></span>
         </div>
         <div class="topbar-actions">
@@ -842,6 +859,26 @@
   <div class="modal-box">
     <input class="modal-search-input" id="searchInput" placeholder="과거 대화, 파일, 미니앱을 즉시 검색..." oninput="runGlobalSearch(this.value)" />
     <div class="modal-list" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- RENAME THREAD MODAL -->
+<div class="modal-backdrop" id="renameModal" onclick="if(event.target===this) closeRenameModal()">
+  <div class="modal-box" style="width:400px;">
+    <div class="settings-head">
+      <span>대화방 이름 변경</span>
+      <button class="icon-btn" onclick="closeRenameModal()">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="field">
+        <label>새 대화방 제목</label>
+        <input id="renameInput" maxlength="60" placeholder="대화방 이름을 입력하세요" />
+      </div>
+    </div>
+    <div class="settings-foot">
+      <button class="soft-btn" onclick="closeRenameModal()">취소</button>
+      <button class="soft-btn primary" onclick="submitRenameThread()">변경</button>
+    </div>
   </div>
 </div>
 
@@ -1115,13 +1152,14 @@ function renderSidebar() {
   const tl = document.getElementById('threadList');
   tl.innerHTML = state.threads.map(t => {
     const active = document.getElementById('viewChat').classList.contains('active') && state.threadId === t.id;
+    const renameBtn = `<button class="nav-act-ic" onclick="event.stopPropagation(); openRenameModal('${escHtml(t.id)}')" title="이름 변경"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`;
     const delBtn = t.id !== 'main'
-      ? `<button class="nav-del" onclick="event.stopPropagation(); deleteThread('${escHtml(t.id)}')" title="삭제"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`
+      ? `<button class="nav-act-ic del" onclick="event.stopPropagation(); deleteThread('${escHtml(t.id)}')" title="삭제"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`
       : '';
-    return `<div class="nav-item ${active ? 'active' : ''}" onclick="selectThread('${escHtml(t.id)}')">
+    return `<div class="nav-item ${active ? 'active' : ''}" onclick="selectThread('${escHtml(t.id)}')" ondblclick="event.stopPropagation(); openRenameModal('${escHtml(t.id)}')">
       <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
       <span class="nav-label">${escHtml(t.title)}</span>
-      ${delBtn}
+      <span class="nav-acts">${renameBtn}${delBtn}</span>
     </div>`;
   }).join('');
 
@@ -1319,6 +1357,30 @@ function createNewThread() {
 function deleteThread(tid) {
   if (bridge) bridge.deleteThread(tid);
 }
+
+let _renamingThreadId = null;
+function openRenameModal(tid) {
+  const t = state.threads.find(x => x.id === tid);
+  if (!t) return;
+  _renamingThreadId = tid;
+  const inp = document.getElementById('renameInput');
+  inp.value = t.title || '';
+  document.getElementById('renameModal').classList.add('open');
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+}
+function closeRenameModal() {
+  document.getElementById('renameModal').classList.remove('open');
+  _renamingThreadId = null;
+}
+function submitRenameThread() {
+  const val = (document.getElementById('renameInput').value || '').trim();
+  if (!val || !_renamingThreadId) return;
+  if (bridge) bridge.renameThread(_renamingThreadId, val);
+  closeRenameModal();
+}
+document.getElementById('renameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); submitRenameThread(); }
+});
 
 function openMiniapp(hash) {
   const m = state.miniapps.find(x => x.file_hash === hash);
@@ -1707,7 +1769,7 @@ promptEl.addEventListener('keydown', e => {
 
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
-  if (e.key === 'Escape') { closeSearch(); closeSettings(); closeSlashMenu(); closeGatewayModal(); closeAppFactoryModal(); }
+  if (e.key === 'Escape') { closeSearch(); closeSettings(); closeSlashMenu(); closeGatewayModal(); closeAppFactoryModal(); closeRenameModal(); }
 });
 
 /* Drag & Drop */

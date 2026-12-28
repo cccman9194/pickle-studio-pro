@@ -4,7 +4,7 @@
   <img src="assets/pickle_studio_pro.png" width="128" alt="Pickle Studio Pro Icon" />
 </p>
 
-**Pickle Studio Pro v2.1.0** is a native-style Windows companion, stealth background super-agent, and AI app-development platform for **Pickle.Desktop**.
+**Pickle Studio Pro v2.1.1** is a native-style Windows companion, stealth background super-agent, and AI app-development platform for **Pickle.Desktop**.
 
 > **Security & Privacy First**: Never bypasses Pickle's TPM App Attestation, TLS SPKI pinning, or SQLCipher encryption. All data stays strictly local on each user's PC.
 
@@ -33,9 +33,9 @@
 
 Download from the **[Releases](../../releases/latest)** page:
 
-1. **Installer (Recommended)**: `PickleStudioPro_Setup_v2.1.0_x64.exe`
+1. **Installer (Recommended)**: `PickleStudioPro_Setup_v2.1.1_x64.exe`
    - Standard Windows installer (Korean / English), desktop shortcut option, clean uninstaller. No Python or Node.js required.
-2. **Portable ZIP**: `PickleStudioPro_Portable_v2.1.0_x64.zip`
+2. **Portable ZIP**: `PickleStudioPro_Portable_v2.1.1_x64.zip`
    - Extract anywhere and run `PickleStudioPro.exe` (stores user data locally inside `data/`).
 
 ### Requirements

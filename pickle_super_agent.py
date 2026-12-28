@@ -45,7 +45,7 @@ for cand_tools in (RESOURCE_BASE / "Tools", WORKSPACE_ROOT / "Tools"):
     if cand_tools.is_dir() and str(cand_tools) not in sys.path:
         sys.path.insert(0, str(cand_tools))
 
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.1.1"
 
 from PyQt6.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor, QIcon, QDesktopServices
@@ -491,6 +491,19 @@ class PickleBackendBridge(QObject):
         self.db.create_thread(tid, "새 대화")
         self.loadThread(tid)
 
+    @pyqtSlot(str, str)
+    def renameThread(self, thread_id: str, new_title: str) -> None:
+        clean = (new_title or "").strip()[:60]
+        if not thread_id or not clean:
+            return
+        self.db.rename_thread(thread_id, clean)
+        self.threadLoaded.emit(json.dumps({
+            "thread_id": self._active_thread,
+            "threads": self.db.list_threads(),
+            "messages": self._serialize_messages(self._active_thread),
+        }, ensure_ascii=False))
+        self.toastMessage.emit(f"대화방 이름을 '{clean}'(으)로 변경했습니다")
+
     @pyqtSlot(str)
     def deleteThread(self, thread_id: str) -> None:
         if self.db.delete_thread(thread_id):
@@ -920,7 +933,7 @@ def main() -> int:
     if sys.platform == "win32":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PickleStudioPro.Desktop.2.1.0")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PickleStudioPro.Desktop.2.1.1")
         except Exception:
             pass
 
